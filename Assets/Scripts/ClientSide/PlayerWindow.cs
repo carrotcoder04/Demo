@@ -1,45 +1,38 @@
 using Michsky.MUIP;
 using UnityEngine;
-using UnityEngine.UI;
 
 public class PlayerWindow : MonoBehaviour
 {
-    [SerializeField] private CustomInputField lag;
+    [SerializeField] private CustomInputField ping;
     [SerializeField] private SwitchManager interpolation;
     [SerializeField] private SwitchManager prediction;
     [SerializeField] private SwitchManager reconciliation;
-    [SerializeField] private SwitchManager showServerPosition;
     private CanvasGroup reconciliationCanvasGroup;
-
-    private void Start()
+    private NetworkClientConfig config;
+    public void Init(NetworkClientConfig config)
     {
-        lag.inputText.onEndEdit.AddListener(OnLagChange);
+        this.config = config;
+        ping.inputText.onEndEdit.AddListener(OnPingChange);
         interpolation.onValueChanged.AddListener(OnInterpolationChange);
         prediction.onValueChanged.AddListener(OnPredictionChange);
         reconciliation.onValueChanged.AddListener(OnReconcilationChange);
-        showServerPosition.onValueChanged.AddListener(OnShowServerPositionChange);
         reconciliationCanvasGroup = reconciliation.GetComponent<CanvasGroup>();
         UpdateReconciliationState(reconciliation.isOn);
-        SetLag(10);
+        SetPing(config.SimulatedPing);
     }
-
-    public void SetLag(int value)
+    public void SetPing(int value)
     {
         string text = value.ToString();
         if (value < 0)
         {
             value = 0;
         }
-        lag.inputText.text = text;
-        OnLagChange(text);
+        ping.inputText.text = text;
+        OnPingChange(text);
     }
-    private void OnShowServerPositionChange(bool active)
-    {
-    }
-
     private void OnReconcilationChange(bool active)
     {
-
+        config.EnableReconciliation = active;
     }
     private void UpdateReconciliationState(bool predictionState)
     {
@@ -55,24 +48,29 @@ public class PlayerWindow : MonoBehaviour
     private void OnPredictionChange(bool active)
     {
         UpdateReconciliationState(active);
+        config.EnablePrediction = active;
     }
 
     private void OnInterpolationChange(bool active)
     {
+        config.EnableInterpolation = active;
     }
 
-    private void OnLagChange(string text)
+    private void OnPingChange(string text)
     {
         if (int.TryParse(text, out int value))
         {
             if (value < 0)
             {
-                lag.inputText.text = "0";
+                ping.inputText.text = "0";
+                value = 0;
             }
         }
         else
         {
-            lag.inputText.text = "0";
+            ping.inputText.text = "0";
+            value = 0;
         }
+        config.SimulatedPing = value;
     }
 }

@@ -9,8 +9,7 @@ public class Config : ScriptableObject
     public float FOV { get; private set; }
     [field: SerializeField]
     [field: Range(1, 120)]
-    public int ServerFPS { get; private set; }
+    public int ServerTickPerSecond { get; private set; }
     [field: SerializeField]
-    [field: Range(0, 10)]
-    public int InitPlayer { get; private set; }
+    public PlayerData[] InitPlayer { get; private set; }
 }

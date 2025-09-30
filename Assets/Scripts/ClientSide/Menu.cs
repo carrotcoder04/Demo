@@ -1,7 +1,9 @@
 using DG.Tweening;
 using Michsky.MUIP;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Events;
+using static Michsky.MUIP.WindowManager;
 using WindowManager = Michsky.MUIP.WindowManager;
 
 public class Menu : MonoBehaviour
@@ -13,61 +15,60 @@ public class Menu : MonoBehaviour
     [SerializeField] private Transform menuTransform;
     [SerializeField] private CanvasGroup canvasGroup;
     [SerializeField] private float duration;
-    [SerializeField] private World world;
-    [SerializeField] private Config config;
-    [SerializeField] private SliderManager fpsSlider;
+    [SerializeField] private GameController game;
+    [SerializeField] private SliderManager tickSlider;
     [SerializeField] private Transform buttonContainer;
     [SerializeField] private Transform windowContainer;
-
     [SerializeField] private ButtonManager playerBtnPrefab;
     [SerializeField] private PlayerWindow playerWindowPrefab;
+    private NetworkServerConfig serverConfig;
+
     private Vector2 lastPosition;
     private Vector2 originalScale;
     private bool isTweening;
-
-    private void Start()
+    public static Menu Instance { get; private set; }
+    public void Init(float fov, NetworkServerConfig config)
     {
+        Instance = this;
+        this.serverConfig = config;
         fovSlider.mainSlider.onValueChanged.AddListener(UpdateCamera);
-        fpsSlider.mainSlider.onValueChanged.AddListener(UpdateServerFPS);
+        tickSlider.mainSlider.onValueChanged.AddListener(UpdateServerTickPerSecond);
         closeBtn.onClick.AddListener(CloseMenu);
         menuBtn.onClick.AddListener(OpenMenu);
         originalScale = menuTransform.localScale;
-        SetInitState();
+        SetInitState(fov);
     }
-
-    private void SetInitState()
+    private void SetInitState(float fov)
     {
-        fovSlider.mainSlider.value = config.FOV;
-        fpsSlider.mainSlider.value = config.ServerFPS;
+        fovSlider.mainSlider.value = fov;
+        tickSlider.mainSlider.value = serverConfig.TickPerSecond;
         canvasGroup.alpha = 0;
         lastPosition = Vector2.zero;
         menuTransform.localPosition = new Vector2(0, -500);
         menuTransform.gameObject.SetActive(false);
         menuBtn.gameObject.SetActive(true);
         UpdateCamera(fovSlider.mainSlider.value);
-        UpdateServerFPS(fpsSlider.mainSlider.value);
-        for (int i = 0; i < config.InitPlayer; i++)
-        {
-            var playerBtn = Instantiate(playerBtnPrefab, buttonContainer);
-            var playerWindow = Instantiate(playerWindowPrefab, windowContainer);
-            var name = $"Player {i+1}";
-            playerBtn.name = name;
-            playerBtn.SetText(name);
-            playerWindow.name = name;
-            var windowItem = new WindowManager.WindowItem()
-            {
-                buttonObject = playerBtn.gameObject,
-                windowName = name,
-                windowObject = playerWindow.gameObject
-            };
-            playerBtn.onClick.AddListener(() =>
-            {
-                windowManager.OpenPanel(name);
-            });
-            windowManager.windows.Add(windowItem);
-        }
     }
-
+    public void CreateWindow(string name, NetworkClientConfig config)
+    {
+        var playerBtn = Instantiate(playerBtnPrefab, buttonContainer);
+        var playerWindow = Instantiate(playerWindowPrefab, windowContainer);
+        playerBtn.name = name;
+        playerBtn.SetText(name);
+        playerWindow.name = name;
+        playerWindow.Init(config);
+        var windowItem = new WindowItem()
+        {
+            buttonObject = playerBtn.gameObject,
+            windowName = name,
+            windowObject = playerWindow.gameObject
+        };
+        playerBtn.onClick.AddListener(() =>
+        {
+            windowManager.OpenPanel(name);
+        });
+        windowManager.windows.Add(windowItem);
+    }
     private void OpenMenu()
     {
         if (isTweening) return;
@@ -83,7 +84,6 @@ public class Menu : MonoBehaviour
             isTweening = false;
         });
     }
-
     private void CloseMenu()
     {
         if (isTweening) return;
@@ -100,16 +100,25 @@ public class Menu : MonoBehaviour
             menuBtn.gameObject.SetActive(true);
         });
     }
-
     private void UpdateCamera(float fov)
     {
-        var cameras = world.GetCameras();
+        var cameras = game.GetCameras();
         foreach (var cam in cameras)
         {
             cam.fieldOfView = fov;
         }
     }
-    private void UpdateServerFPS(float fps)
+    public void UpdateCamera()
     {
+        var fov = fovSlider.mainSlider.value;
+        var cameras = game.GetCameras();
+        foreach (var cam in cameras)
+        {
+            cam.fieldOfView = fov;
+        }
+    }
+    private void UpdateServerTickPerSecond(float tickPerSecond)
+    {
+        serverConfig.TickPerSecond = (int)tickPerSecond;
     }
 }

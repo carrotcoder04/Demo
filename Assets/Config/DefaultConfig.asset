@@ -13,5 +13,19 @@ MonoBehaviour:
   m_Name: DefaultConfig
   m_EditorClassIdentifier: 
   <FOV>k__BackingField: 30
-  <ServerFPS>k__BackingField: 10
-  <InitPlayer>k__BackingField: 5
+  <ServerTickPerSecond>k__BackingField: 1
+  <InitPlayer>k__BackingField:
+  - <Skin>k__BackingField:
+      <Color>k__BackingField: {r: 0.6320754, g: 0.32498217, b: 0.32498217, a: 1}
+    <Input>k__BackingField:
+      <Up>k__BackingField: 119
+      <Down>k__BackingField: 115
+      <Left>k__BackingField: 97
+      <Right>k__BackingField: 100
+  - <Skin>k__BackingField:
+      <Color>k__BackingField: {r: 0.45238528, g: 0.8490566, b: 0.3484336, a: 1}
+    <Input>k__BackingField:
+      <Up>k__BackingField: 273
+      <Down>k__BackingField: 274
+      <Left>k__BackingField: 276
+      <Right>k__BackingField: 275
